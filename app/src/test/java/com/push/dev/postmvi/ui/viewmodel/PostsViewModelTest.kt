@@ -1,5 +1,6 @@
 package com.push.dev.postmvi.ui.viewmodel
 
+import com.push.dev.postmvi.data.network.NetworkMonitor
 import com.push.dev.postmvi.domain.model.Post
 import com.push.dev.postmvi.domain.usecase.GetPostsUseCase
 import com.push.dev.postmvi.ui.PostsUiState
@@ -18,11 +19,15 @@ class PostsViewModelTest {
 
     private lateinit var viewModel: PostsViewModel
     private val getPostsUseCase: GetPostsUseCase = mock()
+    private val networkMonitor: NetworkMonitor = mock()
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        // Default network monitor behavior: online
+        whenever(networkMonitor.isOnline).thenReturn(flowOf(true))
+        whenever(networkMonitor.isNetworkAvailable()).thenReturn(true)
     }
 
     @After
@@ -35,7 +40,7 @@ class PostsViewModelTest {
         val posts = listOf(Post(1, 1, "Title", "Body"))
         whenever(getPostsUseCase.execute()).thenReturn(flowOf(posts))
 
-        viewModel = PostsViewModel(getPostsUseCase)
+        viewModel = PostsViewModel(getPostsUseCase, networkMonitor)
 
         val state = viewModel.uiState.value
         assert(state is PostsUiState.Success)
@@ -48,7 +53,7 @@ class PostsViewModelTest {
         
         // Using StandardTestDispatcher to control timing if needed, 
         // but PostsViewModel triggers loadPosts in init.
-        viewModel = PostsViewModel(getPostsUseCase)
+        viewModel = PostsViewModel(getPostsUseCase, networkMonitor)
         
         // Since we use UnconfinedTestDispatcher and it's called in init, 
         // it might jump straight to Success. 

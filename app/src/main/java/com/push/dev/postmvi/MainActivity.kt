@@ -10,6 +10,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.room.Room
 import com.push.dev.postmvi.data.local.AppDatabase
+import com.push.dev.postmvi.data.network.NetworkMonitor
+import com.push.dev.postmvi.data.network.NetworkMonitorImpl
 import com.push.dev.postmvi.data.remote.PostApi
 import com.push.dev.postmvi.data.repository.PostRepositoryImpl
 import com.push.dev.postmvi.domain.usecase.GetPostsUseCase
@@ -37,12 +39,13 @@ class MainActivity : ComponentActivity() {
             .build()
             .create(PostApi::class.java)
 
-        val repository = PostRepositoryImpl(api, db.postDao)
+        val networkMonitor = NetworkMonitorImpl(applicationContext)
+        val repository = PostRepositoryImpl(api, db.postDao, networkMonitor)
         val getPostsUseCase = GetPostsUseCase(repository)
 
         val viewModelFactory = object : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return PostsViewModel(getPostsUseCase) as T
+                return PostsViewModel(getPostsUseCase, networkMonitor) as T
             }
         }
         val viewModel = ViewModelProvider(this, viewModelFactory)[PostsViewModel::class.java]
