@@ -11,13 +11,13 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import org.mockito.Mockito.*
+import org.mockito.kotlin.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PostsViewModelTest {
 
     private lateinit var viewModel: PostsViewModel
-    private val getPostsUseCase = mock(GetPostsUseCase::class.java)
+    private val getPostsUseCase: GetPostsUseCase = mock()
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
@@ -33,7 +33,7 @@ class PostsViewModelTest {
     @Test
     fun `loadPosts should emit Success state when use case returns posts`() = runTest {
         val posts = listOf(Post(1, 1, "Title", "Body"))
-        `when`(getPostsUseCase.execute()).thenReturn(flowOf(posts))
+        whenever(getPostsUseCase.execute()).thenReturn(flowOf(posts))
 
         viewModel = PostsViewModel(getPostsUseCase)
 
@@ -44,7 +44,7 @@ class PostsViewModelTest {
 
     @Test
     fun `loadPosts should emit Loading state initially`() = runTest {
-        `when`(getPostsUseCase.execute()).thenReturn(flowOf(emptyList()))
+        whenever(getPostsUseCase.execute()).thenReturn(flowOf(emptyList()))
         
         // Using StandardTestDispatcher to control timing if needed, 
         // but PostsViewModel triggers loadPosts in init.
